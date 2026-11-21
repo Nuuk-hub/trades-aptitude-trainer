@@ -105,13 +105,13 @@ gradual|sudden|slow|predictable|repeated|steady
 humid|dry|warm|misty|damp|cold
 idle|working|resting|waiting|small|clean
 increase|decrease|rise|remain|hold|grow
-intact|damaged|whole|missing|repaired|solid
+intact|damaged|whole|portable|repaired|solid
 intentional|accidental|deliberate|expected|planned|certain
 lenient|strict|flexible|cautious|helpful|patient
 liberate|confine|free|escort|persuade|follow
 manual|automatic|physical|paper|local|portable
 maximum|minimum|average|total|median|capacity
-migrate|remain|travel|relocate|transfer|return
+migrate|remain|travel|relocate|transfer|inspect
 mobile|stationary|portable|variable|distant|nearby
 moderate|extreme|reasonable|adequate|average|regular
 novice|expert|beginner|assistant|student|applicant
@@ -130,7 +130,7 @@ The replacement fitting had the same dimensions and rating, so it was an ___ sub
 The label had two possible meanings and needed to be rewritten because it was ___.|ambiguous|concise|legible|redundant|precise|Ambiguous wording allows more than one interpretation.
 The supplier could only ship half the order, so the shipment was ___.|partial|complete|surplus|immediate|sealed|A partial shipment contains only part of the order.
 The test could not start until the required documents had been received. They were a ___.|prerequisite|consequence|substitute|coincidence|supplement|A prerequisite is a condition that must be met first.
-A ___ seal allows no liquid to pass through it.|watertight|porous|flexible|temporary|removable|Watertight specifically means that water cannot pass through.
+A ___ seal prevents water from passing through it.|watertight|porous|flexible|temporary|removable|Watertight specifically means that water cannot pass through.
 Mira grouped the scattered entries in one file to ___ the records.|consolidate|obscure|duplicate|discard|suspend|Consolidate means bring together into one place.
 To ___ vibration, the designer added a soft mount that absorbed part of the motion.|dampen|amplify|detect|report|measure|Dampen means to reduce the strength of the vibration.
 The load varied each minute, alternately rising and falling. It was ___.|fluctuating|constant|stationary|uniform|cumulative|Fluctuating describes repeated changes up and down.
@@ -155,7 +155,7 @@ Map is to geography as timeline is to ___.|chronology|distance|direction|weather
 Beginner is to expert as shallow is to ___.|deep|wide|narrow|long|short|Each pair contrasts opposite ends of a scale.
 Pedal is to bicycle as oar is to ___.|rowboat|road|train|dock|sailboat|Each is a means of manually propelling the paired vehicle.
 Flour is to bread as clay is to ___.|pottery|glass|metal|rubber|cloth|The raw ingredient or material is used to make the product.
-Question is to answer as request is to ___.|response|permission|order|problem|doubt|An answer responds to a question and a response addresses a request.
+Question is to answer as request is to ___.|response|invoice|order|problem|doubt|An answer is a reply to a question. A response is the general term for a reply to a request.
 Orchard is to trees as library is to ___.|books|loans|shelves|rooms|visitors|Each place is primarily associated with a collection of the paired items.
 Listen is to hear as look is to ___.|see|think|speak|turn|stand|The first is an intentional action and the second is the associated perception.
 Wheel is to axle as door is to ___.|hinge|lock|knob|handle|panel|The axle and hinge provide the axis about which the paired object turns.
@@ -165,7 +165,7 @@ Island is to archipelago as star is to ___.|constellation|orbit|comet|telescope|
 Insulation is to heat transfer as a sound barrier is to ___.|noise transmission|air temperature|water pressure|ground movement|light reflection|Each barrier limits the associated transfer.
 Draft is to final version as sketch is to ___.|finished drawing|eraser|blank paper|outline|pencil|The first item in each pair is a preliminary version.
 Transparent is to opaque as permeable is to ___.|impermeable|flexible|absorbent|perforated|durable|The pairs contrast letting something pass with blocking it.
-Ingredient is to recipe as component is to ___.|assembly|supplier|invoice|tool|scale|Each smaller element belongs to the larger group or plan.
+Ingredient is to mixture as component is to ___.|assembly|supplier|invoice|tool|scale|An ingredient is part of a mixture, just as a component is part of an assembly.
 Rehearsal is to performance as trial run is to ___.|full operation|equipment storage|a written agreement|routine cleaning|parts delivery|Each first activity is practice for the second.
 `]
 ];

@@ -44,7 +44,7 @@ const mechanicalConcepts = [
 ],
 [
  ['Ignoring friction, which way does the block accelerate?','Right|Left|Up|Down|It does not accelerate','The rightward force is larger than the leftward force.'],
- ['Where should an additional horizontal force act to cancel the net horizontal force?','To the left|To the right|Upward|Downward|Perpendicular to the diagram','The existing net force points right. An equal additional force must point left.'],
+ ['In which direction must an additional force act to cancel the existing net horizontal force?','To the left|To the right|Upward|Downward|Perpendicular to the diagram','The existing net force points right. An equal additional force must point left.'],
  ['If both horizontal forces increase by 5 N, what happens to the net horizontal force?','It stays the same|It rises by 5 N|It drops by 5 N|It rises by 10 N|It drops to zero','Adding the same amount to both opposing forces leaves their difference unchanged.'],
  ['With the same two forces and no friction, a block of twice the mass has what acceleration?','Half as much to the right|Twice as much to the right|The same acceleration to the right|Half as much to the left|Zero acceleration','Acceleration equals net force divided by mass. The net force still acts to the right.']
 ],

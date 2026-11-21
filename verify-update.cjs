@@ -12,8 +12,8 @@ async function verify(){
     page.on('dialog',dialog=>dialog.accept());
     await page.route('https://trainer.invalid/trainer/**',async route=>{
       const name=new URL(route.request().url()).pathname.split('/').pop()||'index.html';
-      if(!/^[a-z.-]+\.(?:js|css|html|png)$/.test(name))return route.fulfill({status:404});
-      await route.fulfill({path:path.join(__dirname,name),contentType:name.endsWith('.png')?'image/png':name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html'});
+      if(!/^[a-z.-]+\.(?:js|css|html|png|webp)$/.test(name))return route.fulfill({status:404});
+      await route.fulfill({path:path.join(__dirname,name),contentType:name.endsWith('.webp')?'image/webp':name.endsWith('.png')?'image/png':name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html'});
     });
     const testKey='mb-trades-trainer-v1',vocabKey='mb-trades-vocabulary-v1';
     const saved=key=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
@@ -30,6 +30,7 @@ async function verify(){
     },testKey);
     await page.reload();
     await open('review/verbal');
+    await page.locator('.review-item').waitFor();
     assert.equal(await page.locator('.review-item').count(),1);
     await action('remove-review').click();
     assert.match(await page.locator('.notice').innerText(),/No mistakes to review yet/);
@@ -41,6 +42,7 @@ async function verify(){
 
     await page.locator('[name=count]').selectOption('5');
     await page.getByRole('button',{name:'Start practice',exact:true}).click();
+    await page.locator('#question').waitFor();
     const first=(await saved(testKey)).active.ids[0];
     const help=page.locator('[data-word-help]').first();
     const word=await help.getAttribute('data-word-help');
@@ -55,6 +57,7 @@ async function verify(){
     await page.reload();
     while(await page.locator('[data-action=next]').count()){
       await action('next').click();
+      await page.waitForFunction(()=>location.hash==='#results'?document.querySelector('h1')?.textContent==='Practice complete':Boolean(document.querySelector('[data-action=check]')));
       if(await page.getByRole('heading',{name:'Practice complete',exact:true}).count())break;
       const active=(await saved(testKey)).active;
       q=await page.evaluate(id=>byId[id],active.ids[active.pos]);
@@ -81,6 +84,7 @@ async function verify(){
     },testKey);
     await page.reload();
     await open('results');
+    await page.getByRole('heading',{name:'Practice complete',exact:true}).waitFor();
     assert.match(await page.locator('.panel').innerText(),/before detailed attempt tracking/);
     await open('session');
     await action('choose').nth(0).click();
@@ -126,3 +130,5 @@ async function verify(){
   }finally{await browser.close();}
 }
 verify().catch(error=>{console.error(error);process.exitCode=1;});
+
+

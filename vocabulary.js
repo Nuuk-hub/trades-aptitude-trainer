@@ -114,6 +114,9 @@
     const tokens=text=>new Set(text.toLowerCase().split(/[^a-zа-яё]+/u).filter(token=>token.length>3));
     const answerTokens=tokens(answer+' '+entry.ru);
     const related=new Set(vocabularyRelations.filter(r=>r.type==='synonym'&&(r.word===word||r.answer===word)).flatMap(r=>[r.word,r.answer]));
+    for(const group of vocabularyMeaningGroups){
+      if(group.includes(word))for(const similar of group)related.add(similar);
+    }
     const distinct=new Set(vocabulary.filter(e=>e.word!==word && e.meaning!==answer && !related.has(e.word) &&
       ![...tokens(e.meaning+' '+e.ru)].some(token=>answerTokens.has(token))).map(e=>e.meaning));
     const options=shuffle([answer,...shuffle([...distinct]).slice(0,4)]);

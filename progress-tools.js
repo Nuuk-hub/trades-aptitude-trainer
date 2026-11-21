@@ -6,7 +6,7 @@
   openButton.type='button';
   openButton.className='quiet reset-open';
   openButton.textContent='Reset progress';
-  footer.append(document.createElement('br'),openButton);
+  footer.prepend(openButton);
   const dialog=document.createElement('dialog');
   dialog.className='progress-dialog';
   document.body.append(dialog);

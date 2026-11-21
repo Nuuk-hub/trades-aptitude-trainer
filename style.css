@@ -143,7 +143,7 @@ dialog p{margin-top:9px}
 .reset-choices button{display:grid;justify-content:start;text-align:left;padding:14px}
 .reset-choices span{font-weight:400;font-size:.9rem;color:var(--muted)}
 .danger{background:#8d3929;color:white}
-.reset-open{margin-top:14px;text-decoration:underline}
+.reset-open{display:block;margin:0 0 12px;padding:0;text-decoration:underline}
 .inline-word{display:inline;min-height:0;border:0;padding:2px 0;background:transparent;border-radius:2px;font:inherit;color:inherit;text-align:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
 .inline-word:hover{color:var(--green);background:var(--mint)}
 .answer-meanings{font-size:.88rem;color:var(--green);padding:4px 10px 8px}

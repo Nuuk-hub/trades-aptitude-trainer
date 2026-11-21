@@ -40,6 +40,7 @@ async function verify(){
 
   await page.locator('#word-filter').selectOption('all');
   await action('study').click();
+  await page.locator('.vocab-word').waitFor();
   assert.equal(await action('next').count(),1);
   assert.equal(await action('reveal').count(),0);
   if(process.env.VOCAB_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.VOCAB_SCREENSHOT_DIR,'library-matching-buttons.png'),fullPage:true});
@@ -95,6 +96,7 @@ async function verify(){
   await page.getByRole('link',{name:'← Vocabulary home',exact:true}).click();
   await page.getByRole('link',{name:'Resume session',exact:true}).click();
   assert.equal(await page.locator('.vocab-word').count(),0);
+  await page.waitForFunction(()=>document.querySelector('main')?.textContent.includes('No words were answered'));
   assert.match(await page.locator('main').innerText(),/No words were answered/);
 
   // Tooltip status and only the target term linked in a standard question.

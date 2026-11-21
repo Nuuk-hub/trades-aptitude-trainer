@@ -31,10 +31,10 @@ deplete|Repeated use can deplete the battery.|Многократное испо�
 discern|It was hard to discern the faint pencil mark.|Было трудно разглядеть бледную карандашную метку.
 disperse|The crowd began to disperse after the event.|После мероприятия люди начали расходиться.
 diverge|The two paths diverge near the bridge.|Две дорожки расходятся возле моста.
-elapse|Let five minutes elapse before taking another reading.|Дайте пройти пяти минутам, прежде чем снимать следующее показание.
+elapse|Let five minutes elapse before taking another reading.|Подождите пять минут, прежде чем снимать следующее показание.
 endorse|The committee agreed to endorse the proposal.|Комитет согласился поддержать предложение.
 enhance|Better lighting can enhance visibility.|Более качественное освещение может улучшить видимость.
-equivalent|The replacement has an equivalent capacity.|У замены такая же производительность.
+equivalent|The replacement container has an equivalent capacity.|У сменного контейнера такая же вместимость.
 erratic|The gauge gave erratic readings.|Прибор выдавал нестабильные показания.
 exempt|This item is exempt from the usual fee.|Этот предмет освобождён от обычного сбора.
 facilitate|Clear labels facilitate sorting.|Понятные этикетки облегчают сортировку.

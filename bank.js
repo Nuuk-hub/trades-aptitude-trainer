@@ -5,23 +5,35 @@ const sections = [
   {id:'technical', name:'Technical Understanding', count:80, drill:[4,2], standard:[12,6], icon:'list', detail:'Apply written procedures, tables and exceptions.'}
 ];
 
-function item(section, key, topic, level, prompt, responses, explanation, extra = {}) {
+const earlierResponses = {
+  'verbal-1-42':['damaged','whole','missing','repaired','solid'],
+  'verbal-1-48':['remain','travel','relocate','transfer','return'],
+  'verbal-3-8':['response','permission','order','problem','doubt']
+};
+
+function orderedResponses(section,key,responses,legacy=false) {
   const options = responses.map(String);
   let state = 2166136261;
   for (const char of section + key) state = Math.imul(state ^ char.charCodeAt(0), 16777619);
-  const correct = options[0];
   for (let i = 4; i > 0; i--) {
     state = Math.imul(state, 1664525) + 1013904223 | 0;
-    const j = (state >>> 0) % (i + 1);
+    const j = (state >>> (legacy?0:16)) % (i + 1);
     [options[i],options[j]] = [options[j],options[i]];
   }
-  return {id:section + '-' + key, section, topic, level, prompt, options, answer:options.indexOf(correct), explanation, ...extra};
+  return options;
+}
+
+function item(section, key, topic, level, prompt, responses, explanation, extra = {}) {
+  const id=section+'-'+key;
+  const options=orderedResponses(section,key,responses);
+  const legacyOptions=orderedResponses(section,key,earlierResponses[id]||responses,true);
+  return {id,section,topic,level,prompt,options,legacyOptions,answer:options.indexOf(String(responses[0])),explanation,...extra};
 }
 
 const verbal = verbalSets.flatMap(([topic, data], group) => data.trim().split('\n').map((line,i) => {
   const [target, correct, ...rest] = line.split('|');
   const prompt = group === 0 ? 'Which word or phrase is closest in meaning to “' + target + '”?' :
-    group === 1 ? 'Which word is most nearly opposite in meaning to “' + target + '”?' : target;
+    group === 1 ? (target==='compact' ? 'In the phrase “a compact office”, which word is most nearly opposite in meaning to “compact”?' : 'Which word is most nearly opposite in meaning to “' + target + '”?') : target;
   const explanation = group === 0 ? '“' + target + '” can mean “' + correct + '”.' :
     group === 1 ? '“' + correct + '” expresses the contrasting meaning of “' + target + '”.' : rest[4];
   const advanced = /^(abate|ambiguous|candid|concur|consolidate|curtail|discern|elapse|facilitate|feasible|imminent|impartial|imperative|inadvertent|inhibit|invalidate|meticulous|mitigate|provisional|rectify|authentic|peripheral|conformity|credible|deficit|explicit|finite|lenient|liberate|opaque|contingent|infer|accommodate|outlier|chronology|archipelago|impermeable)$/;
@@ -113,7 +125,7 @@ const technical = procedures.flatMap(([topic,object,record,first,second,third,ex
   const draft = [
     ['Under procedure '+code+', which action comes immediately after step 1?',second,[third,first,complete,action],'Step 2 follows step 1. '+second+'.'],
     ['Under procedure '+code+', what should happen immediately after step 3 if nothing triggers the exception?',complete,[hold,first,second,action],'The instructions say to complete the '+record+' after step 3.'],
-    ['Under procedure '+code+', the exception is discovered during step 2. Where should the item go?',action,[first,second,third,complete],'The exception overrides the remaining steps. '+action+'.'],
+    ['Under procedure '+code+', the exception is found. What action is required?',action,[first,second,third,complete],'The exception overrides the remaining steps. '+action+'.'],
     ['What is the required status of the '+record+' when the exception in '+code+' applies?','Incomplete',['Completed','Filed as approved','Awaiting only a signature','Closed after step 3'],'The last instruction explicitly requires leaving the record incomplete.'],
     ['Which pair gives the first and last steps of the normal procedure '+code+'?',[first,third].join(' → '),[[second,third],[first,second],[third,first],[third,second]].map(pair=>pair.join(' → ')),'The normal sequence begins with step 1 and ends with step 3.']
   ];

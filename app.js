@@ -4,10 +4,11 @@ const letters = 'ABCDE';
 const levels = ['','Foundational','Intermediate','Advanced'];
 const byId = Object.fromEntries(bank.map(q=>[q.id,q]));
 let durable = true;
+let loadedSavedProgress=false;
 let data = {progress:{}, numericCursor:0, active:null, results:null, lastExam:null, settings:{}};
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.progress) data = {...data,...saved};
+  if (saved?.progress) {data = {...data,...saved};loadedSavedProgress=true;}
 } catch { durable = false; }
 for (const p of Object.values(data.progress)) {
   if (p.review === undefined) p.review=Boolean(p.missed || p.attempts>p.correct);
@@ -34,7 +35,49 @@ function shuffle(items) {
 }
 
 const sectionFor = id=>sections.find(s=>s.id===id);
-const questionFor = id=>byId[id] || generation.byId(id);
+const questionFor = id=>{
+  const q=byId[id] || generation.byId(id);
+  const order=data.active?.choiceOrder?.[id];
+  return q&&order?{...q,options:order.options,answer:order.answer}:q;
+};
+const answerText = (q,selected)=>typeof selected==='string'?selected:q.options[selected];
+const choiceOrder = questions=>Object.fromEntries(questions.map(q=>[q.id,{options:q.options,answer:q.answer}]));
+
+function migrateStoredChoices() {
+  if(data.answerOrderVersion===2)return;
+  const earlier=id=>{
+    const q=byId[id]||generation.byId(id);
+    return q?.legacyOptions;
+  };
+  const migrateAttempts=attempts=>{
+    for(const attempt of attempts||[]){
+      if(typeof attempt.selected==='number')attempt.selected=earlier(attempt.id)?.[attempt.selected]??null;
+    }
+  };
+  const migrateResult=result=>{
+    if(!result)return;
+    migrateAttempts(result.history);
+    for(const part of result.parts||[])migrateAttempts(part.review);
+  };
+  for(const [id,p] of Object.entries(data.progress)){
+    if(typeof p.wrongAnswer==='number')p.wrongAnswer=earlier(id)?.[p.wrongAnswer]??null;
+  }
+  migrateResult(data.results);
+  migrateResult(data.lastExam);
+  const s=data.active;
+  if(s){
+    const ids=s.mode==='practice'?(s.ids||[]):(s.plan||[]).flatMap(p=>p.ids);
+    s.choiceOrder=Object.fromEntries([...new Set(ids)].map(id=>{
+      const q=byId[id]||generation.byId(id);
+      const options=s.generated?.find(item=>item.id===id)?.options||earlier(id)||q.options;
+      return [id,{options,answer:options.indexOf(q.options[q.answer])}];
+    }));
+    migrateAttempts(s.history);
+    for(const part of s.done||[])migrateAttempts(part.review);
+  }
+  data.answerOrderVersion=2;
+  if(loadedSavedProgress)save();
+}
 const score = (correct,total)=>total ? Math.round(100*correct/total)+'%' : '—';
 const blank = (answers,id)=>answers[id]===undefined;
 const currentRoute = ()=>location.hash.slice(1) || 'home';
@@ -57,7 +100,7 @@ function record(q, correct, seconds, now=Date.now(),selected=null) {
   p.lastSeen=now;
   if (!correct) {
     p.review=true;
-    p.wrongAnswer=selected;
+    p.wrongAnswer=selected===null?null:answerText(q,selected);
   }
   data.progress[q.id]=p;
 }
@@ -112,7 +155,7 @@ function startPractice(id, count, level, kind) {
   if (kind==='numeric') data.numericCursor+=picked.length;
   data.active={
     mode:'practice',section:id,kind,count,level,ids:picked.map(q=>q.id),pos:0,selected:null,
-    checked:null,started:Date.now(),tries:0,right:0,requeued:[],history:[]
+    checked:null,started:Date.now(),tries:0,right:0,requeued:[],history:[],choiceOrder:choiceOrder(picked)
   };
   save();
   navigate('session');
@@ -128,10 +171,21 @@ function startExam(form) {
   const plan=sections.map(section=>{
     const count=Number(fields.get(section.id+'Count'));
     const minutes=Number(fields.get(section.id+'Time'));
-    return {id:section.id,count,minutes,ids:shuffle(bank.filter(q=>q.section===section.id)).slice(0,count).map(q=>q.id)};
+    const pool=bank.filter(q=>q.section===section.id);
+    let picked=shuffle(pool);
+    if(section.id==='technical'){
+      const groups=new Map();
+      for(const q of pool){
+        if(!groups.has(q.group))groups.set(q.group,[]);
+        groups.get(q.group).push(q);
+      }
+      picked=shuffle([...groups.values()]).flatMap(group=>shuffle(group));
+    }
+    return {id:section.id,count,minutes,ids:picked.slice(0,count).map(q=>q.id)};
   });
   data.settings={profile:fields.get('profile'), plan:plan.map(({id,count,minutes})=>({id,count,minutes}))};
-  data.active={mode:'exam',plan,index:0,pos:0,answers:{},spent:{},entered:null,done:[],deadline:null};
+  data.active={mode:'exam',plan,index:0,pos:0,answers:{},spent:{},entered:null,done:[],deadline:null,
+    choiceOrder:choiceOrder(plan.flatMap(part=>part.ids.map(id=>byId[id])))};
   save();
   navigate('session');
 }
@@ -167,11 +221,11 @@ function finishExamSection(timedOut=false) {
       review.push({id,selected:null});
       continue;
     }
-    const q=byId[id];
+    const q=questionFor(id);
     const hit=s.answers[id]===q.answer;
     correct+=Number(hit);
     record(q,hit,s.spent[id]||0,now,s.answers[id]);
-    if (!hit) review.push({id,selected:s.answers[id]});
+    if (!hit) review.push({id,selected:q.options[s.answers[id]]});
   }
   s.done.push({section:plan.id,count:plan.count,correct,unanswered,timedOut,review});
   s.index++;
@@ -203,7 +257,7 @@ function timedOut() {
 
 function questionContent(q,showTopic=true,help=false) {
   return (q.context?'<div class="reference"><span class="eyebrow">Reference instructions</span><p>'+escapeHTML(q.context)+'</p></div>':'')+
-    (q.diagram?'<figure>'+drawDiagram(q.diagram)+'</figure>':'')+
+    (q.diagram?'<figure>'+drawDiagram(q.diagram)+'<figcaption class="muted">Schematic diagram. Use the labelled values.</figcaption></figure>':'')+
     (showTopic?'<p class="eyebrow">'+escapeHTML(q.topic)+' · '+levels[q.level]+'</p>':'')+
     '<h1 id="question">'+(help?wordHelp.text(q.prompt):escapeHTML(q.prompt))+'</h1>';
 }
@@ -231,7 +285,7 @@ function home() {
     '<div class="hero-copy"><p class="eyebrow">Trades aptitude preparation</p><h1>Trades Aptitude Trainer</h1>'+
     '<p>Build your skills with practice exercises or run all four sections under timed conditions.</p>'+
     '<div class="actions">'+link('Exam Simulation <span aria-hidden="true">→</span>','exam','light')+last+'</div></div>'+
-    '<div class="hero-portrait"><img src="./electrician.png" alt="Electrician wearing a hard hat and a belt of tools" width="1024" height="1536"></div></section>'+
+    '<div class="hero-portrait"><img src="./electrician.webp" alt="Electrician wearing a hard hat and a belt of tools" width="1024" height="1536"></div></section>'+
     '<section class="stats" aria-label="Progress">'+stat('Answers recorded',total('attempts'))+stat('Accuracy',score(total('correct'),total('attempts')))+stat('Mistakes to review',total('review'))+
     stat('Avg. answer time',total('attempts')?Math.round(total('seconds')/total('attempts'))+'s':'—')+'</section>'+
     (data.active?'<div class="resume"><span>You have a '+(data.active.mode==='exam'?'simulation':'practice set')+' in progress.</span>'+link('Resume session','session','primary')+'</div>':'')+
@@ -310,7 +364,7 @@ function checkPractice() {
     s.partialHistory=s.tries>0;
     s.history=[];
   }
-  s.history.push({id:q.id,selected:s.selected,correct});
+  s.history.push({id:q.id,selected:q.options[s.selected],correct});
   s.checked=correct;
   s.tries++;
   s.right+=Number(correct);
@@ -347,7 +401,7 @@ function examSession(s) {
       '<p>'+section.count+' questions · '+section.minutes+' minutes</p><p class="muted">The timer starts when you begin this section.</p><div class="actions">'+button('Start timed section →','activate','primary')+'</div></section></div>';
   }
   const id=section.ids[s.pos];
-  const q=byId[id];
+  const q=questionFor(id);
   const remaining=section.ids.filter(key=>blank(s.answers,key)).length;
   return '<div class="work exam-work"><div class="work-head"><span>'+name+' · '+(s.index+1)+'/4</span><span id="timer" class="timer" role="timer" aria-label="Time remaining"></span></div>'+
     '<div class="exam-layout"><section class="panel question"><p class="eyebrow">Question '+(s.pos+1)+' of '+section.count+'</p>'+
@@ -367,7 +421,7 @@ function mistakeCard(q,selected,corrected,answerLabel='First incorrect answer') 
   return '<article class="review-item"><h3>'+ (help?wordHelp.text(q.prompt):escapeHTML(q.prompt))+'</h3>'+
     (q.context?'<p class="reference">'+escapeHTML(q.context)+'</p>':'')+
     (q.diagram?drawDiagram(q.diagram):'')+
-    '<p>'+answerLabel+': '+(selected===null||selected===undefined?'Not recorded in this earlier result':escapeHTML(q.options[selected]))+'</p>'+
+    '<p>'+answerLabel+': '+(selected===null||selected===undefined?'Not recorded in this earlier result':escapeHTML(answerText(q,selected)))+'</p>'+
     '<p class="good">Correct answer: '+escapeHTML(q.options[q.answer])+'</p><p>'+escapeHTML(q.explanation)+'</p>'+
     '<p class="muted">'+(corrected?'Corrected on retry':'Needs another try')+'</p>'+
     (p?.review?button('Remove from review','remove-review','quiet','data-id="'+q.id+'"'):'<p class="muted">Removed from review</p>')+'</article>';
@@ -417,7 +471,7 @@ function results(r=data.results) {
       (p.review.length?'<details><summary>Review missed and skipped questions</summary>'+p.review.map(({id,selected})=>{
         const q=byId[id];
         return '<div class="review-item"><strong>'+escapeHTML(q.prompt)+'</strong>'+(q.diagram?drawDiagram(q.diagram):'')+
-        (q.context?'<p class="reference">'+escapeHTML(q.context)+'</p>':'')+'<p>Your answer: '+(selected===null?'Skipped':escapeHTML(q.options[selected]))+
+        (q.context?'<p class="reference">'+escapeHTML(q.context)+'</p>':'')+'<p>Your answer: '+(selected===null?'Skipped':escapeHTML(answerText(q,selected)))+
         '</p><p class="good">Correct: '+escapeHTML(q.options[q.answer])+'</p><p>'+escapeHTML(q.explanation)+'</p></div>';
       }).join('')+'</details>':'')).join('')+'</div><div class="actions">'+link('New simulation','exam','primary')+link('Practice dashboard','home','outline')+'</div></section></div>';
 }
@@ -545,4 +599,5 @@ window.addEventListener('hashchange',()=>{
 });
 document.addEventListener('visibilitychange',()=>{timedOut();updateTimer();});
 setInterval(()=>{timedOut();updateTimer();},250);
+migrateStoredChoices();
 if (!timedOut() || currentRoute()!=='results') render();

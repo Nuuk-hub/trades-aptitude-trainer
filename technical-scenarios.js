@@ -1,7 +1,7 @@
 /* Each set shares a reference. The first choice on each row is the key. */
 const technicalScenarios = [
 ['Gauge calibration', 'CAL-4', 'Apply the first matching rule:\n• A cracked display goes to Repair.\n• A reading more than 2 units from the reference goes to Recalibration.\n• Otherwise the gauge passes. Apply a green label and enter the reference reading in the log.\nUse the absolute difference. A difference of exactly 2 units is within tolerance.', [
-['An undamaged gauge displays 48 against a reference of 50. Where does it go?','Pass|Repair|Recalibration|Storage without a result|Return to supplier','The difference is exactly 2 units and therefore within tolerance.'],
+['An undamaged gauge displays 48 against a reference of 50. What is its inspection result?','Pass|Repair|Recalibration|Storage without a result|Return to supplier','The difference is exactly 2 units and therefore within tolerance.'],
 ['A cracked gauge displays 50 against a reference of 50. What is the disposition?','Repair|Pass|Recalibration|Green label only|No action','A cracked display triggers the first rule regardless of the reading.'],
 ['An undamaged gauge displays 53 against a reference of 50. What action applies?','Send it to Recalibration|Send it to Repair|Apply a green label|Log a pass|Replace the display','The difference is 3 units, which is above the tolerance.'],
 ['An undamaged gauge passes after showing 51 against a reference of 50. What reading goes in the log?','50|51|1|2|101','For a passing gauge, enter the reference reading of 50.'],
@@ -35,7 +35,7 @@ const technicalScenarios = [
 ['A training job is marked DEMO. Bench 6 is free and bench 8 is full. What happens?','Wait-list it|Assign bench 6|Assign bench 7|Assign bench 5|Assign bench 3','DEMO reservations can use only bench 8.'],
 ['Benches 5, 7 and 8 are free. Where does a regular training job go?','7|5|8|6|Wait list','Of the free training benches, bench 7 has the lowest number.']
 ]],
-['Document approvals', 'DOC-7', 'Prepare a draft, obtain one peer review, then assign a version number. Publishing requires a version number and the lead’s approval. Spelling-only edits to an already published document retain its version number and still need the lead’s approval. Any change to a measurement must go through the full sequence.',[
+['Document approvals', 'DOC-7', 'Prepare a draft, obtain one peer review, then assign a version number. Publishing requires a version number and the lead’s approval. Spelling-only edits to an already published document retain its version number and still need the lead’s approval. They do not require a new peer review. Any change to a measurement must go through the full sequence.',[
 ['What comes immediately after drafting a new document?','Peer review|Assign a version number|Publishing|Lead approval|Archiving','The sequence puts peer review between drafting and assigning a version.'],
 ['Which requirement still applies to a spelling-only edit of a published document?','Lead approval|A new version number|A new peer review|Withdrawal of the document|A change to a measurement','Spelling-only edits retain the version and still need the lead’s approval.'],
 ['What route does a correction to a stated measurement follow?','The full sequence|The spelling-only route|Immediate publication|Approval after publication|Archiving only','The measurement-change rule requires the full sequence.'],

@@ -1,4 +1,4 @@
-Trades Aptitude Trainer
+# Trades Aptitude Trainer
 
 An independent educational web application developed by [Nuuk](https://github.com/Nuuk-hub) with AI assistance.
 
@@ -6,9 +6,11 @@ An independent educational web application developed by [Nuuk](https://github.co
 
 - 400 practice questions across verbal, mechanical, numerical and technical skills.
 - Practice with explanations and mistake review, plus timed exam simulations.
-- 766 vocabulary words and phrases with Russian translations, English meanings and pronunciation.
+- 767 vocabulary words and phrases with Russian translations, English meanings and pronunciation.
 - Browser-based progress saving, with no registration required.
 - Responsive layout for tablets, phones and computers.
+
+Saved test progress is migrated when answer ordering changes. Unfinished sessions retain their saved option order. Verification scripts check the question structure, calculations, answer-position distribution, browser flows and compatibility with earlier progress.
 
 The project was created to support a family member’s preparation and improved through feedback from use.
 

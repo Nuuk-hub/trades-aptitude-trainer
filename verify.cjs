@@ -13,6 +13,8 @@ async function bankChecks() {
     vm.runInContext('({bank, sections, generation, validateQuestion, drawDiagram})',context);
   assert.equal(bank.length,400);
   assert.equal(new Set(bank.map(q=>q.id)).size,400);
+  const distribution=vm.runInContext(`(()=>{const positions=[0,0,0,0,0];for(let i=0;i<20000;i++)positions[item('verbal','synthetic-'+i,'test',1,'test',['correct','a','b','c','d'],'explanation').answer]++;return positions;})()`,context);
+  for(const count of distribution)assert(count>=3600&&count<=4400,'Answer-position distribution is biased: '+distribution);
   assert.equal(new Set(bank.map(q=>JSON.stringify([q.prompt,q.context,q.diagram]))).size,400);
   for (const s of sections) {
     const group=bank.filter(q=>q.section===s.id);
@@ -88,11 +90,11 @@ async function browserChecks() {
       const parts=new URL(route.request().url());
       const asset=parts.pathname.slice('/trainer/'.length)||'index.html';
       if (parts.origin!=='https://trainer.invalid'||!parts.pathname.startsWith('/trainer/')||
-          !['index.html','style.css','app.js','vocabulary-data.js','vocabulary-examples.js','word-help.js','progress-tools.js','electrician.png',...sourceFiles].includes(asset)) {
+          !['index.html','style.css','app.js','vocabulary-data.js','vocabulary-examples.js','word-help.js','progress-tools.js','electrician.webp',...sourceFiles].includes(asset)) {
         await route.fulfill({status:404});
         return;
       }
-      const type=asset.endsWith('.png')?'image/png':asset.endsWith('.js')?'text/javascript':asset.endsWith('.css')?'text/css':'text/html';
+      const type=asset.endsWith('.webp')?'image/webp':asset.endsWith('.png')?'image/png':asset.endsWith('.js')?'text/javascript':asset.endsWith('.css')?'text/css':'text/html';
       await route.fulfill({path:path.join(base,asset),contentType:type+'; charset=utf-8'});
     });
     const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('mb-trades-trainer-v1')));

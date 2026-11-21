@@ -48,12 +48,13 @@ async function verify(){
     // Existing test progress must survive every vocabulary flow.
     await page.evaluate(()=>localStorage.setItem('mb-trades-trainer-v1','{"progress":{"test-item":{"attempts":9}},"active":{"mode":"practice"}}'));
     const original=await page.evaluate(()=>localStorage.getItem('mb-trades-trainer-v1'));
-    assert.match(await page.locator('.stats').innerText(),/766/);
+    assert.match(await page.locator('.stats').innerText(),/767/);
     if(process.env.VOCAB_SCREENSHOT_DIR) await page.screenshot({path:path.join(process.env.VOCAB_SCREENSHOT_DIR,'vocabulary-home.png'),fullPage:true});
     await page.getByRole('link',{name:'Learn words →',exact:true}).click();
     await page.locator('[name=count]').selectOption('5');
     await page.getByRole('button',{name:'Start learning →'}).click();
     const first=(await saved()).session.items[0].word;
+    await page.locator('.reveal-box').waitFor();
     assert.equal(await page.locator('.reveal-box').count(),1);
     assert.equal(await action('reveal').count(),0);
     assert.equal(await action('know').count(),0);
@@ -124,13 +125,16 @@ async function verify(){
     assert(await page.locator('#feedback').isVisible());
     if(process.env.VOCAB_SCREENSHOT_DIR) await page.screenshot({path:path.join(process.env.VOCAB_SCREENSHOT_DIR,'vocabulary-practice.png'),fullPage:true});
     await open('practice');
+    await page.evaluate(()=>{const key='mb-trades-vocabulary-v1';const data=JSON.parse(localStorage.getItem(key));data.progress.idle={attempts:2,correct:0,unknown:true};localStorage.setItem(key,JSON.stringify(data));});
+    await page.reload();
     await page.locator('[name=type]').selectOption('antonym');
     await page.getByRole('button',{name:'Start practice →'}).click();
     item=(await saved()).session.items[0];
     assert.equal(item.type,'antonym');
+    const unknownBefore=(await saved()).progress[item.word]?.unknown||false;
     await action('choose').nth(item.options.indexOf(item.answer)).click();
     await action('check').click();
-    assert.equal((await saved()).progress[item.word].unknown,false);
+    assert.equal((await saved()).progress[item.word].unknown,unknownBefore);
     assert.equal((await saved()).session.correct,1);
 
     await open('practice');

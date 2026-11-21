@@ -308,7 +308,7 @@ hinder|мешать, препятствовать|To make progress difficult.
 hinge|петля, шарнир|A joint allowing a door or part to turn.
 hold|держать, удерживать|To keep in place.
 hostile|враждебный|Unfriendly or opposed.
-humid|влажный о воздухе|Containing much water vapour.
+humid|влажный (о воздухе)|Containing much water vapour.
 idle|бездействующий|Not working or in use.
 ignore|игнорировать|To give no attention to something.
 illegal|незаконный|Not allowed by law.
@@ -384,7 +384,7 @@ mass|масса|The quantity of matter in an object.
 matte|матовый|Having a surface that is not shiny.
 maximum|максимум|The greatest possible amount.
 measure|измерять|To find a quantity using a standard unit.
-median|медиана|The middle value in a sorted set.
+median|медиана|The middle value in a sorted data set, or the mean of the two middle values when the set has an even number of values.
 metal|металл|A material such as iron or copper.
 meticulous|скрупулёзный|Paying very careful attention to details.
 migrate|мигрировать, перемещаться|To move from one region to another.
@@ -703,12 +703,13 @@ archipelago|архипелаг|A group of islands.
 star|звезда|A celestial body that produces light.
 insulation|изоляция|Material that reduces transfer of heat, sound or electricity.
 heat transfer|теплопередача|Heat moving from a warmer place to a cooler one.
-sound barrier|звуковой барьер, звукоизолирующая преграда|A structure that reduces sound transmission.
+sound barrier|шумозащитный барьер, звукоизолирующая преграда|A structure that reduces sound transmission.
 draft|черновик|A preliminary version of a written work.
 final version|окончательный вариант|The completed form of a work.
 sketch|эскиз, набросок|A rough preliminary drawing.
 permeable|проницаемый|Allowing a liquid or gas to pass through.
 ingredient|ингредиент|One of the materials used in a mixture or recipe.
+mixture|смесь|A substance made by combining two or more ingredients.
 recipe|рецепт|Instructions and ingredients for preparing food.
 component|компонент, деталь|One part of a larger whole.
 rehearsal|репетиция|Practice before a performance.
@@ -770,6 +771,51 @@ synonym|синоним|A word with a similar meaning.
 antonym|антоним|A word with an opposite meaning.`
 ];
 
+// Do not offer these close senses as wrong definitions for one another.
+// These conservative exclusions complement token matching and synonym pairs.
+const vocabularyMeaningGroups = [
+  ['reluctant','hesitant','hesitate','uncertain','doubtful'],
+  ['adjacent','adjoining','nearby','local'],
+  ['abate','subside','lessen','reduce','diminish','decline','decrease','mitigate','curtail'],
+  ['increase','grow','expand','enlarge','extend','enhance','amplify','intensify','build up'],
+  ['alter','modify','vary','adjust'],
+  ['begin','initiate','proceed','resume','continue'],
+  ['cease','stop','pause','suspend','defer','delay','postpone'],
+  ['conceal','hide','disguise','obscure','hidden','invisible'],
+  ['show','display','demonstrate','expose'],
+  ['assess','evaluate','estimate','examine','inspect','review','verify','confirm'],
+  ['inform','notify','report','state','communicate','convey'],
+  ['preserve','maintain','retain','hold'],
+  ['combine','consolidate','unite','assemble','collect','gather','accumulate'],
+  ['separate','divide','detach','disperse','scatter','diverge','take apart'],
+  ['support','endorse','approve','agree','concur'],
+  ['free','liberate','release','loosen','remove'],
+  ['hinder','impede','inhibit','constrain','restrict','restrain','confine','limit','obstructs'],
+  ['essential','necessary','mandatory','required','compulsory','imperative','prerequisite'],
+  ['adequate','sufficient','ample','abundant','plentiful'],
+  ['rapid','swift','sudden','abrupt','hasty','immediate'],
+  ['authentic','genuine','original'],
+  ['fake','counterfeit','implausible'],
+  ['clear','explicit','evident','apparent','visible','legible'],
+  ['accurate','exact','precise','correct','specific'],
+  ['brief','concise','short'],
+  ['steady','stable','constant','consistent','uniform','regular','fixed'],
+  ['erratic','irregular','variable','fluctuating','fluctuate','sporadic','intermittent','occasional'],
+  ['temporary','provisional','limited in time','finite','limited','bounded'],
+  ['permanent','lasting','durable'],
+  ['mobile','portable','easy to move','move','relocate','transfer','migrate'],
+  ['frugal','thrifty','efficient'],
+  ['obsolete','outdated'],
+  ['careful','cautious','meticulous','painstaking','watchful'],
+  ['genuine','trustworthy','reliable','credible'],
+  ['complete','whole','intact','completed','finished'],
+  ['imminent','impending','expected','likely'],
+  ['damp','humid','misty'],
+  ['opaque','cloudy'],
+  ['permeable','porous','perforated'],
+  ['impermeable','watertight','sealed','seal'],
+  ['optional','permitted','preferable','recommended','suggested']
+];
 const vocabularyEntries = new Map();
 for (const row of vocabularyText.join('\n').trim().split('\n')) {
   const [word,ru,meaning] = row.split('|');

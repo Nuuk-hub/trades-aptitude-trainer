@@ -1,0 +1,124 @@
+[
+  {
+    "id": "verbal-0-0",
+    "section": "verbal",
+    "topic": "Synonyms",
+    "level": 3,
+    "prompt": "Which word or phrase is closest in meaning to “abate”?",
+    "options": [
+      "persist",
+      "spread",
+      "begin",
+      "subside",
+      "return"
+    ],
+    "answer": 3,
+    "explanation": "“abate” can mean “subside”."
+  },
+  {
+    "id": "verbal-1-42",
+    "section": "verbal",
+    "topic": "Opposite relationships",
+    "level": 2,
+    "prompt": "Which word is most nearly opposite in meaning to “intact”?",
+    "options": [
+      "damaged",
+      "missing",
+      "whole",
+      "solid",
+      "repaired"
+    ],
+    "answer": 0,
+    "explanation": "“damaged” expresses the contrasting meaning of “intact”."
+  },
+  {
+    "id": "verbal-1-48",
+    "section": "verbal",
+    "topic": "Opposite relationships",
+    "level": 2,
+    "prompt": "Which word is most nearly opposite in meaning to “migrate”?",
+    "options": [
+      "return",
+      "transfer",
+      "relocate",
+      "travel",
+      "remain"
+    ],
+    "answer": 4,
+    "explanation": "“remain” expresses the contrasting meaning of “migrate”."
+  },
+  {
+    "id": "verbal-3-8",
+    "section": "verbal",
+    "topic": "Analogies",
+    "level": 2,
+    "prompt": "Question is to answer as request is to ___.",
+    "options": [
+      "order",
+      "problem",
+      "doubt",
+      "permission",
+      "response"
+    ],
+    "answer": 4,
+    "explanation": "An answer responds to a question and a response addresses a request."
+  },
+  {
+    "id": "mechanical-0-0",
+    "section": "mechanical",
+    "topic": "Lever balance",
+    "level": 2,
+    "prompt": "What downward force at B balances the beam?",
+    "options": [
+      "14 N",
+      "16 N",
+      "18 N",
+      "22 N",
+      "10 N"
+    ],
+    "answer": 2,
+    "explanation": "The moments must match. Divide 30 × 3 by 5.",
+    "diagram": {
+      "type": "lever",
+      "labels": [
+        "30 N",
+        "3 m",
+        "5 m"
+      ]
+    }
+  },
+  {
+    "id": "numerical-0-1",
+    "section": "numerical",
+    "topic": "Unit price",
+    "level": 1,
+    "prompt": "A carton of 5 clamps costs $60. At the same unit price, what do 8 clamps cost?",
+    "options": [
+      "$96.00",
+      "$88.00",
+      "$72.00",
+      "$120.00",
+      "$104.00"
+    ],
+    "answer": 0,
+    "explanation": "First divide the carton price by 5, then multiply $12 by 8."
+  },
+  {
+    "id": "technical-4-2",
+    "section": "technical",
+    "topic": "Meter inventory",
+    "level": 2,
+    "prompt": "Under procedure H15, the exception is discovered during step 2. Where should the item go?",
+    "options": [
+      "Notify the inventory lead",
+      "Log the cabinet number",
+      "Complete the inventory entry",
+      "Read the case serial number",
+      "Match the inventory tag"
+    ],
+    "answer": 0,
+    "explanation": "The exception overrides the remaining steps. Notify the inventory lead.",
+    "context": "Procedure H15 applies when processing a training meter.\n\n1. Read the case serial number.\n2. Match the inventory tag.\n3. Log the cabinet number.\n\nComplete the inventory entry after step 3. Exception: if you find “duplicate serial number”, stop processing immediately. Notify the inventory lead and leave the inventory entry incomplete.",
+    "group": "H15"
+  }
+]
