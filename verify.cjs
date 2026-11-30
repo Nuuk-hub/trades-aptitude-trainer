@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const sourceFiles = ['verbal.js','mechanical-concepts.js','technical-scenarios.js','bank.js','diagrams.js'];
+const sourceFiles = ['verbal.js','mechanical-concepts.js','technical-scenarios.js','technical-advanced.js','bank.js','diagrams.js'];
 const base = __dirname;
 
 async function bankChecks() {
@@ -11,17 +11,17 @@ async function bankChecks() {
   for (const name of sourceFiles) vm.runInContext(await fs.readFile(path.join(base,name),'utf8'),context);
   const {bank, sections, generation, validateQuestion, drawDiagram} =
     vm.runInContext('({bank, sections, generation, validateQuestion, drawDiagram})',context);
-  assert.equal(bank.length,400);
-  assert.equal(new Set(bank.map(q=>q.id)).size,400);
+  assert.equal(bank.length,440);
+  assert.equal(new Set(bank.map(q=>q.id)).size,440);
   const distribution=vm.runInContext(`(()=>{const positions=[0,0,0,0,0];for(let i=0;i<20000;i++)positions[item('verbal','synthetic-'+i,'test',1,'test',['correct','a','b','c','d'],'explanation').answer]++;return positions;})()`,context);
   for(const count of distribution)assert(count>=3600&&count<=4400,'Answer-position distribution is biased: '+distribution);
-  assert.equal(new Set(bank.map(q=>JSON.stringify([q.prompt,q.context,q.diagram]))).size,400);
+  assert.equal(new Set(bank.map(q=>JSON.stringify([q.prompt,q.context,q.diagram]))).size,440);
   for (const s of sections) {
     const group=bank.filter(q=>q.section===s.id);
     assert.equal(group.length,s.count);
     assert(group.every(validateQuestion));
     assert.deepEqual([...new Set(group.map(q=>q.answer))].sort(),[0,1,2,3,4]);
-    assert.deepEqual([...new Set(group.map(q=>q.level))].sort(),[1,2,3]);
+    assert.deepEqual([...new Set(group.map(q=>q.level))].sort(),s.id==='technical'?[1,3]:[1,2,3]);
   }
   const extract = line=>[...line.matchAll(/\d+(?:\.\d+)?/g)].map(m=>Number(m[0]));
   const numericKeys = [
@@ -73,7 +73,7 @@ async function bankChecks() {
     }
   }
   assert.equal((await generation.ai()).status,'disabled');
-  console.log('Passed bank checks for 400 items, 80 diagram outputs and 1,600 numeric variants.');
+  console.log('Passed bank checks for 440 items, 80 diagram outputs and 1,600 numeric variants.');
 }
 
 async function browserChecks() {

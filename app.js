@@ -13,6 +13,21 @@ try {
 for (const p of Object.values(data.progress)) {
   if (p.review === undefined) p.review=Boolean(p.missed || p.attempts>p.correct);
 }
+// Old technical difficulty labels all belonged to the original 80 questions.
+// Keep old sessions/results on that collection when starting the next set.
+if(data.technicalLevelsVersion!==1){
+  for(const saved of [data.active,data.results]){
+    if(saved?.mode==='practice'&&saved.section==='technical')saved.level=1;
+  }
+  data.technicalLevelsVersion=1;
+  if(loadedSavedProgress)save();
+}
+const technicalLevelName=level=>level===3?'Advanced':level===0?'Mixed practice':'Foundational';
+function groupedTechnical(questions){
+  const groups=new Map();
+  for(const q of questions){if(!groups.has(q.group))groups.set(q.group,[]);groups.get(q.group).push(q);}
+  return [...groups.values()].flat();
+}
 
 function save() {
   try {
@@ -142,7 +157,16 @@ function practiceItems(id,count,level,kind) {
     const x=data.progress[a.id], y=data.progress[b.id];
     return Number(y.missed)-Number(x.missed)||(x.lastSeen||0)-(y.lastSeen||0);
   }).slice(0,count);
-  return shuffle(candidates).sort((a,b)=>rank(b)-rank(a)).slice(0,count);
+  const ranked=shuffle(candidates).sort((a,b)=>rank(b)-rank(a));
+  if(id==='technical'){
+    if(!level){
+      const foundation=groupedTechnical(ranked.filter(q=>q.level===1)).slice(0,Math.ceil(count/2));
+      const advanced=groupedTechnical(ranked.filter(q=>q.level===3)).slice(0,Math.floor(count/2));
+      return groupedTechnical(shuffle([foundation,advanced]).flat());
+    }
+    return groupedTechnical(ranked).slice(0,count);
+  }
+  return ranked.slice(0,count);
 }
 
 function startPractice(id, count, level, kind) {
@@ -152,6 +176,7 @@ function startPractice(id, count, level, kind) {
     return;
   }
   if (!mayReplaceSession()) return;
+  if(id==='technical'&&kind!=='review')data.settings.technicalPracticeLevel=level;
   if (kind==='numeric') data.numericCursor+=picked.length;
   data.active={
     mode:'practice',section:id,kind,count,level,ids:picked.map(q=>q.id),pos:0,selected:null,
@@ -168,10 +193,11 @@ function mayReplaceSession() {
 function startExam(form) {
   if (!mayReplaceSession()) return;
   const fields=new FormData(form);
+  const technicalLevel=Number(fields.get('technicalLevel')??1);
   const plan=sections.map(section=>{
     const count=Number(fields.get(section.id+'Count'));
     const minutes=Number(fields.get(section.id+'Time'));
-    const pool=bank.filter(q=>q.section===section.id);
+    const pool=bank.filter(q=>q.section===section.id&&(section.id!=='technical'||!technicalLevel||q.level===technicalLevel));
     let picked=shuffle(pool);
     if(section.id==='technical'){
       const groups=new Map();
@@ -180,10 +206,19 @@ function startExam(form) {
         groups.get(q.group).push(q);
       }
       picked=shuffle([...groups.values()]).flatMap(group=>shuffle(group));
+      if(!technicalLevel){
+        const advancedCount=Math.min(pool.filter(q=>q.level===3).length,Math.floor(count/2));
+        const foundationalCount=Math.min(pool.filter(q=>q.level===1).length,count-advancedCount);
+        const finalAdvanced=count-foundationalCount;
+        picked=shuffle([
+          picked.filter(q=>q.level===1).slice(0,foundationalCount),
+          picked.filter(q=>q.level===3).slice(0,finalAdvanced)
+        ]).flat();
+      }
     }
-    return {id:section.id,count,minutes,ids:picked.slice(0,count).map(q=>q.id)};
+    return {id:section.id,count,minutes,...(section.id==='technical'?{level:technicalLevel}:{}),ids:picked.slice(0,count).map(q=>q.id)};
   });
-  data.settings={profile:fields.get('profile'), plan:plan.map(({id,count,minutes})=>({id,count,minutes}))};
+  data.settings={...data.settings,technicalLevel,profile:fields.get('profile'), plan:plan.map(({id,count,minutes})=>({id,count,minutes}))};
   data.active={mode:'exam',plan,index:0,pos:0,answers:{},spent:{},entered:null,done:[],deadline:null,
     choiceOrder:choiceOrder(plan.flatMap(part=>part.ids.map(id=>byId[id])))};
   save();
@@ -227,7 +262,7 @@ function finishExamSection(timedOut=false) {
     record(q,hit,s.spent[id]||0,now,s.answers[id]);
     if (!hit) review.push({id,selected:q.options[s.answers[id]]});
   }
-  s.done.push({section:plan.id,count:plan.count,correct,unanswered,timedOut,review});
+  s.done.push({section:plan.id,count:plan.count,correct,unanswered,timedOut,review,...(plan.level!==undefined?{level:plan.level}:{})});
   s.index++;
   s.pos=0;
   s.answers={};
@@ -289,7 +324,7 @@ function home() {
     '<section class="stats" aria-label="Progress">'+stat('Answers recorded',total('attempts'))+stat('Accuracy',score(total('correct'),total('attempts')))+stat('Mistakes to review',total('review'))+
     stat('Avg. answer time',total('attempts')?Math.round(total('seconds')/total('attempts'))+'s':'—')+'</section>'+
     (data.active?'<div class="resume"><span>You have a '+(data.active.mode==='exam'?'simulation':'practice set')+' in progress.</span>'+link('Resume session','session','primary')+'</div>':'')+
-    '<div class="section-head"><h2>Practice by section</h2><span>400 practice questions</span></div>'+
+    '<div class="section-head"><h2>Practice by section</h2><span>'+bank.length+' practice questions</span></div>'+
     '<div class="cards">'+sections.map((s,index)=>{
       const m=all[index];
       return '<article class="card">'+icon(s.icon)+'<div><p class="eyebrow">'+s.count+' questions</p><h3>'+s.name+'</h3><p>'+s.detail+'</p></div>'+
@@ -308,8 +343,10 @@ function practiceSetup(id) {
     '<p class="eyebrow">Practice</p><h1>'+s.name+'</h1><p class="muted">'+s.detail+'</p>'+
     '<div class="mini-stats">'+stat('Accuracy',score(m.correct,m.attempts))+stat('Mistakes to review',m.review)+stat('Questions covered',m.seen)+'</div>'+
     (weak.length?'<p class="weak-topics"><strong>Topics with the most mistakes</strong> '+weak.map(([topic,p])=>escapeHTML(topic)+' ('+p.wrong+')').join(' · ')+'</p>':'')+
-    '<form id="practice-form" data-section="'+s.id+'"><div class="fields"><label>Difficulty<select name="level"><option value="0">Adaptive</option>'+
-    levels.slice(1).map((l,i)=>'<option value="'+(i+1)+'">'+l+'</option>').join('')+'</select></label><label>Questions<select name="count">'+
+    (id==='technical'?'<p class="muted">Foundational keeps the original 80 questions. Advanced adds 40 questions based on longer instructions and multiple conditions. Mixed practice includes both levels. Review mistakes includes all levels.</p>':'')+
+    '<form id="practice-form" data-section="'+s.id+'"><div class="fields"><label>Difficulty<select name="level">'+
+    (id==='technical'?[1,3,0].map(level=>'<option value="'+level+'" '+((data.settings.technicalPracticeLevel??1)===level?'selected':'')+'>'+technicalLevelName(level)+'</option>').join(''):
+    '<option value="0">Adaptive</option>'+levels.slice(1).map((l,i)=>'<option value="'+(i+1)+'">'+l+'</option>').join(''))+'</select></label><label>Questions<select name="count">'+
     optionsCount.map(n=>'<option '+(n===10?'selected':'')+' value="'+n+'">'+n+'</option>').join('')+'</select></label></div>'+
     '<div class="actions"><button class="primary" type="submit">Start practice</button>'+
     button('Review mistakes','review','outline')+button('Practice weak areas','weak','outline')+'</div></form>'+
@@ -326,11 +363,13 @@ function examSetup() {
     '<h1>Exam Simulation</h1><p class="muted">Complete four separately timed sections. Skip and revisit questions within a section. Take a break before starting the next one.</p>'+
     '<form id="exam-form"><label class="preset">Timing preset<select name="profile"><option value="standard" '+(profile==='standard'?'selected':'')+'>Extended simulation</option>'+
     '<option value="drill" '+(profile==='drill'?'selected':'')+'>Prep booklet drill</option><option value="custom" '+(profile==='custom'?'selected':'')+'>Custom</option></select></label>'+
+    '<label class="preset">Technical Understanding difficulty<select name="technicalLevel">'+[1,3,0].map(level=>'<option value="'+level+'" '+((data.settings.technicalLevel??1)===level?'selected':'')+'>'+technicalLevelName(level)+'</option>').join('')+'</select></label><p class="muted">Advanced instructions are longer. Adjust the Technical Understanding time below if needed. Other sections keep their existing question pools.</p>'+
     '<div class="exam-grid"><div class="exam-row exam-labels"><span>Section</span><span>Questions</span><span>Minutes</span></div>'+
     sections.map(s=>{
       const saved=data.settings.plan?.find(p=>p.id===s.id);
       const fallback=s[profile]||s.standard;
-      return '<div class="exam-row"><strong>'+s.name+'</strong><input aria-label="'+s.name+' questions" type="number" name="'+s.id+'Count" min="1" max="'+s.count+'" value="'+(saved?.count??fallback[0])+'" required>'+
+      const maximum=s.id==='technical'?(data.settings.technicalLevel===3?40:data.settings.technicalLevel===0?120:80):s.count;
+      return '<div class="exam-row"><strong>'+s.name+'</strong><input aria-label="'+s.name+' questions" type="number" name="'+s.id+'Count" min="1" max="'+maximum+'" value="'+Math.min(saved?.count??fallback[0],maximum)+'" required>'+
         '<input aria-label="'+s.name+' minutes" type="number" name="'+s.id+'Time" min="1" max="120" value="'+(saved?.minutes??fallback[1])+'" required></div>';
     }).join('')+'</div><p class="muted">The drill uses the prep booklet’s suggested pacing. Extended and custom timings are training settings. Your test administrator provides the real limits.</p>'+
     '<div class="actions"><button type="submit" class="primary">Set up simulation →</button>'+
@@ -393,7 +432,7 @@ function practiceSession(s) {
 
 function examSession(s) {
   const section=s.plan[s.index];
-  const name=sectionFor(section.id).name;
+  const name=sectionFor(section.id).name+(section.id==='technical'&&section.level!==undefined?' · '+technicalLevelName(section.level):'');
   if (!s.deadline) {
     const previous=s.done.at(-1);
     return '<div class="setup"><a class="back" href="#exam">← Exam setup</a><section class="panel"><p class="eyebrow">Section '+(s.index+1)+' of 4</p><h1>'+name+'</h1>'+
@@ -459,7 +498,7 @@ function practiceBreakdown(r) {
 function results(r=data.results) {
   if (!r) return home();
   if (r.mode==='practice') return '<div class="setup"><a class="back" href="#home">← Dashboard</a><section class="panel"><p class="eyebrow">'+sectionFor(r.section).name+'</p>'+
-    '<h1>Practice complete</h1>'+practiceBreakdown(r)+
+    '<h1>Practice complete</h1>'+(r.section==='technical'?'<p class="eyebrow">'+(r.kind==='review'?'Review mistakes · all levels':technicalLevelName(r.level))+'</p>':'')+practiceBreakdown(r)+
     '<p class="muted">Mistakes remain available in Review mistakes until you remove them.</p><div class="actions">'+
     button(r.kind==='numeric'?'Generate another set':'Next questions','next-set','primary')+
     button('Review mistakes','result-review','outline')+link('View review list','review/'+r.section,'outline')+link('Practice setup','practice/'+r.section,'quiet')+'</div><p id="notice" role="status" hidden></p></section></div>';
@@ -467,7 +506,7 @@ function results(r=data.results) {
   const total=r.parts.reduce((sum,p)=>sum+p.count,0);
   return '<div class="setup"><a class="back" href="#home">← Dashboard</a><section class="panel"><p class="eyebrow">Exam Simulation</p><h1>Simulation complete</h1>'+
     '<div class="mini-stats">'+stat('Overall accuracy',score(correct,total))+stat('Correct',correct+' / '+total)+'</div>'+
-    '<div class="result-list">'+r.parts.map(p=>'<article><div><h3>'+sectionFor(p.section).name+'</h3><p class="muted">'+p.unanswered+' unanswered'+(p.timedOut?' · Time expired':'')+'</p></div><strong>'+p.correct+' / '+p.count+' · '+score(p.correct,p.count)+'</strong></article>'+
+    '<div class="result-list">'+r.parts.map(p=>'<article><div><h3>'+sectionFor(p.section).name+(p.section==='technical'&&p.level!==undefined?' · '+technicalLevelName(p.level):'')+'</h3><p class="muted">'+p.unanswered+' unanswered'+(p.timedOut?' · Time expired':'')+'</p></div><strong>'+p.correct+' / '+p.count+' · '+score(p.correct,p.count)+'</strong></article>'+
       (p.review.length?'<details><summary>Review missed and skipped questions</summary>'+p.review.map(({id,selected})=>{
         const q=byId[id];
         return '<div class="review-item"><strong>'+escapeHTML(q.prompt)+'</strong>'+(q.diagram?drawDiagram(q.diagram):'')+
@@ -522,6 +561,12 @@ app.addEventListener('submit',event=>{
 app.addEventListener('change',event=>{
   const form=event.target.form;
   if (form?.id!=='exam-form') return;
+  if(event.target.name==='technicalLevel'){
+    const max=event.target.value==='3'?40:event.target.value==='0'?120:80;
+    form.elements.technicalCount.max=max;
+    form.elements.technicalCount.value=Math.min(Number(form.elements.technicalCount.value),max);
+    return;
+  }
   if (event.target.name!=='profile') {
     form.elements.profile.value='custom';
     return;

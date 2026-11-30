@@ -9,6 +9,7 @@ at the repository root for GitHub Pages; retain `.nojekyll`.
 - `index.html`, `app.js`, `style.css`: tests, dashboard, exams and responsive UI.
 - `verbal.js`, `mechanical-concepts.js`, `technical-scenarios.js`, `bank.js`:
   question text, procedural references, numeric templates and stable IDs.
+- `technical-advanced.js`: ten fictional passages with four Advanced questions each.
 - `diagrams.js`: SVG mechanical diagrams.
 - `vocabulary.html`, `vocabulary.js`, `vocabulary.css`: vocabulary activities.
 - `vocabulary-data.js`, `vocabulary-examples.js`: translations, definitions,
@@ -41,9 +42,10 @@ node verify-update.cjs
 node verify-library.cjs
 node verify-vocabulary.cjs
 node verify-editorial.cjs
+node verify-technical.cjs
 ```
 
-`verify.cjs` checks 400 questions, 80 diagram items, numeric variations and
+`verify.cjs` checks 440 questions, 80 diagram items, numeric variations and
 answer-position distribution; its browser mode covers practice and exams.
 The remaining scripts cover old progress compatibility, reset scopes,
 vocabulary, hidden words, review lists and responsive layouts.
@@ -63,6 +65,21 @@ rename them to ship ordinary updates. Keep question IDs stable and avoid
 reordering source rows. Current sessions snapshot option order. Older indexed
 answers use `legacyOptions`; retain the legacy fixtures and migration checks.
 If changing an answer or distractor, explicitly preserve the old mapping.
+
+Technical Understanding uses level 1 for the original 80 Foundational questions
+and level 3 for 40 Advanced questions (ten passages). There is no Intermediate
+technical pool. Level 0 selects mixed practice; other sections retain their
+existing Adaptive/Foundational/Intermediate/Advanced controls. New technical
+practice and exams default to Foundational. Mixed practice balances the levels;
+mixed exams use both pools up to their available capacities. Shared references
+stay contiguous within newly selected technical sets, except retry insertions
+and review lists, which retain their existing mistake-priority behavior.
+
+The one-time `technicalLevelsVersion` migration only normalizes old technical
+practice session/result filter labels to Foundational. It does not alter their
+IDs, answer choices or recorded scores. Exam difficulty is persisted separately
+from timing presets. Advanced passages are longer; users can adjust training
+minutes rather than treating a preset as an official exam limit.
 
 Use reviewed, unambiguous answer options. Token matching and curated semantic
 exclusions reduce ambiguity but cannot certify every generated meaning quiz.

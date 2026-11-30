@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const fixtures=require('./quality-legacy-fixtures.json');
 async function verify(){
  const context=vm.createContext({});
- for(const file of ['verbal.js','mechanical-concepts.js','technical-scenarios.js','bank.js'])
+ for(const file of ['verbal.js','mechanical-concepts.js','technical-scenarios.js','technical-advanced.js','bank.js'])
   vm.runInContext(await fs.readFile(path.join(__dirname,file),'utf8'),context);
  const current=vm.runInContext('bank',context);
  for(const old of fixtures){

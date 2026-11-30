@@ -2,7 +2,7 @@ const sections = [
   {id:'verbal', name:'Verbal Comprehension', count:160, drill:[8,3], standard:[16,6], icon:'type', detail:'Vocabulary, sentence completion and word relationships.'},
   {id:'mechanical', name:'Mechanical Comprehension', count:80, drill:[4,2], standard:[12,6], icon:'gear', detail:'Read diagrams of forces, motion and simple machines.'},
   {id:'numerical', name:'Numerical Reasoning', count:80, drill:[6,3], standard:[12,6], icon:'math', detail:'Work through ratios, measurements, rates and arithmetic.'},
-  {id:'technical', name:'Technical Understanding', count:80, drill:[4,2], standard:[12,6], icon:'list', detail:'Apply written procedures, tables and exceptions.'}
+  {id:'technical', name:'Technical Understanding', count:120, drill:[4,2], standard:[12,6], icon:'list', detail:'Apply written procedures, tables and exceptions. 80 Foundational and 40 Advanced questions.'}
 ];
 
 const earlierResponses = {
@@ -129,12 +129,14 @@ const technical = procedures.flatMap(([topic,object,record,first,second,third,ex
     ['What is the required status of the '+record+' when the exception in '+code+' applies?','Incomplete',['Completed','Filed as approved','Awaiting only a signature','Closed after step 3'],'The last instruction explicitly requires leaving the record incomplete.'],
     ['Which pair gives the first and last steps of the normal procedure '+code+'?',[first,third].join(' → '),[[second,third],[first,second],[third,first],[third,second]].map(pair=>pair.join(' → ')),'The normal sequence begins with step 1 and ends with step 3.']
   ];
-  return draft.map(([prompt,answer,wrong,why],j)=>item('technical',i+'-'+j,topic,[1,1,2,2,3][j],prompt,[answer,...wrong],why,{context,group:code}));
+  return draft.map(([prompt,answer,wrong,why],j)=>item('technical',i+'-'+j,topic,1,prompt,[answer,...wrong],why,{context,group:code}));
 });
 
 const rulesQuestions = technicalScenarios.flatMap(([topic,group,context,rows])=>
-  rows.map(([prompt,choices,why],i)=>item('technical',group+'-'+i,topic,[2,2,3,3,1][i],prompt,choices.split('|'),why,{context,group})));
-const bank = [...verbal,...mechanical,...numerical,...technical,...rulesQuestions];
+  rows.map(([prompt,choices,why],i)=>item('technical',group+'-'+i,topic,1,prompt,choices.split('|'),why,{context,group})));
+const advancedTechnical = technicalAdvanced.flatMap(([topic,group,context,rows])=>
+  rows.map(([prompt,choices,why],i)=>item('technical','advanced-'+group+'-'+i,topic,3,prompt,choices,why,{context,group:'advanced-'+group})));
+const bank = [...verbal,...mechanical,...numerical,...technical,...rulesQuestions,...advancedTechnical];
 
 function validateQuestion(q) {
   return q && typeof q.id === 'string' && sections.some(s=>s.id===q.section) &&
